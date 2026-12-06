@@ -210,6 +210,18 @@ systemctl --user start dms
 dms-greeter sync         # the greeter's read access was on the old dir
 ```
 
+The Secret Service is oo7-daemon (from the image), where 1Password keeps the
+token that spares it a YubiKey prompt on every unlock. Boot auto-login types
+no password, so the `oo7` package's `oo7-tpm-unlock` seals a random keyring
+password to the TPM as a systemd user credential, and oo7 opens the keyring
+with it at startup. Run it once per machine after stowing `oo7`; it starts a
+fresh keyring and moves the old files to `~/.local/share/keyrings/pre-tpm-*/`:
+
+```bash
+make stow PKG=oo7
+oo7-tpm-unlock
+```
+
 ### macOS
 
 ```bash
