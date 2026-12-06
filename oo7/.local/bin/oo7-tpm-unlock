@@ -36,6 +36,7 @@ fi
 
 # Sealed to this TPM, this OS install's host key and this user (user scope
 # refuses TPM-only); the plaintext only ever sits in a pipe.
+umask 077
 mkdir -p "$CRED_DIR"
 chmod 700 "$CRED_DIR"
 head -c 32 /dev/urandom | base64 -w0 |
