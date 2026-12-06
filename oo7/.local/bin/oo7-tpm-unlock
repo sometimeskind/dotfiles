@@ -1,0 +1,65 @@
+#!/bin/sh
+# Unlock the oo7 login keyring at boot with a TPM-sealed password.
+#
+# The laptop auto-logs in, so no login password ever reaches pam_oo7 and the
+# keyring would start locked. Instead, oo7-daemon reads the systemd credential
+# oo7.keyring-encryption-password from the user credstore at startup and opens
+# the Login keyring with it. That's the same trust model as the TPM2 LUKS
+# unlock: this machine's TPM opens it, nothing typed.
+#
+# The password is 32 random bytes, not your login password: a user-scoped
+# credential can be decrypted by anything running as you, and that must not
+# hand out the sudo password.
+#
+# The keyring files present before setup (gnome-keyring's v0 login.keyring, or
+# a v1 keyring under another password) can't be opened with the new secret, so
+# they move to $KEYRINGS/pre-tpm-<time>/ and oo7 starts a fresh Login keyring.
+# Apps re-save what they need (1Password writes its 2FA token on next unlock).
+#
+#   oo7-tpm-unlock           set up, unless the credential already exists
+#   oo7-tpm-unlock --force   new credential and fresh keyring (TPM reset, etc.)
+#
+# Run it per machine, once; the credential only decrypts on this machine.
+# Needs oo7-daemon from the ublue-niri image (sometimeskind/ublue-niri#81).
+set -eu
+
+CRED_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/credstore.encrypted
+CRED=$CRED_DIR/oo7.keyring-encryption-password
+KEYRINGS=${XDG_DATA_HOME:-$HOME/.local/share}/keyrings
+DEFAULT=/org/freedesktop/secrets/aliases/default
+mode=${1-}
+
+if [ -e "$CRED" ] && [ "$mode" != --force ]; then
+  echo "oo7-tpm-unlock: already set up ($CRED); --force replaces it and the keyring" >&2
+  exit 0
+fi
+
+# Sealed to this TPM, this OS install's host key and this user (user scope
+# refuses TPM-only); the plaintext only ever sits in a pipe.
+umask 077
+mkdir -p "$CRED_DIR"
+chmod 700 "$CRED_DIR"
+head -c 32 /dev/urandom | base64 -w0 |
+  systemd-creds encrypt --user --with-key=host+tpm2 \
+    --name=oo7.keyring-encryption-password - "$CRED.tmp"
+mv "$CRED.tmp" "$CRED"
+
+systemctl --user stop oo7-daemon.service 2>/dev/null || :
+
+backup=$KEYRINGS/pre-tpm-$(date +%Y%m%dT%H%M%S)
+for f in "$KEYRINGS"/*.keyring "$KEYRINGS"/v1/*.keyring; do
+  [ -e "$f" ] || continue
+  mkdir -p "$backup"
+  mv "$f" "$backup/"
+done
+[ ! -d "$backup" ] || echo "oo7-tpm-unlock: old keyrings moved to $backup"
+
+systemctl --user start oo7-daemon.service
+
+locked=$(busctl --user get-property org.freedesktop.secrets "$DEFAULT" \
+  org.freedesktop.Secret.Collection Locked)
+if [ "$locked" != "b false" ]; then
+  echo "oo7-tpm-unlock: default keyring still locked ($locked); see journalctl --user -u oo7-daemon" >&2
+  exit 1
+fi
+echo "oo7-tpm-unlock: Login keyring unlocked from the TPM credential"
