@@ -1,11 +1,16 @@
 #!/bin/bash
-# Antigravity (agy) global PreToolUse hook: block run_command calls that reach
-# for admin credentials (any path ending in admin.yaml, `talosctl kubeconfig`,
-# `talosctl config new`). Mirrors claude/.claude/hooks/block-admin-kubeconfig.sh.
+# Antigravity (agy) global PreToolUse hook adapter for
+# claude/.claude/hooks/block-admin-kubeconfig.sh.
 #
-# Tripwire against agent drift, not a security boundary. Fails closed when a
-# run_command payload lacks toolCall.args.CommandLine.
+# Translates agy's camelCase run_command payload into the canonical hook's
+# stdin format and exit 2 + stderr into agy's JSON decision format, so there is
+# one regex and one policy. Tripwire against agent drift, not a security
+# boundary; fails closed when run_command lacks toolCall.args.CommandLine.
 set -uo pipefail
+
+SCRIPT_PATH=$(readlink -f "$0")
+REPO_ROOT=$(cd "$(dirname "$SCRIPT_PATH")/../../../.." && pwd)
+CANONICAL="${ADMIN_KUBECONFIG_HOOK:-$REPO_ROOT/claude/.claude/hooks/block-admin-kubeconfig.sh}"
 
 allow() { printf '{"decision":"allow"}\n'; exit 0; }
 deny() { jq -cn --arg r "$1" '{decision: "deny", reason: $r}'; exit 0; }
@@ -20,8 +25,11 @@ if [[ -z "$CMD" ]]; then
   deny "block-admin-kubeconfig: run_command payload missing toolCall.args.CommandLine"
 fi
 
-if grep -qE 'admin\.yaml|talosctl[^|;&]*[[:space:]]kubeconfig|talosctl[^|;&]*[[:space:]]config[[:space:]]+new' <<<"$CMD"; then
-  deny "Blocked: admin credential access (admin kubeconfig / talosctl kubeconfig / talosctl config new) is operator-only. Surface this command for the user to run manually instead."
-fi
+[[ -x "$CANONICAL" ]] || deny "block-admin-kubeconfig: canonical hook missing at $CANONICAL"
 
-allow
+ERR=$(jq -cn --arg c "$CMD" '{tool_input: {command: $c}}' | "$CANONICAL" 2>&1 >/dev/null)
+RC=$?
+if ((RC == 0)); then
+  allow
+fi
+deny "${ERR:-Blocked by block-admin-kubeconfig}"

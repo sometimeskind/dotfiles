@@ -247,10 +247,9 @@ make stow
 
 ### Agent packages (`agents`, `claude`, `gemini`)
 
-Shared global agent instructions and skills live once in the `agents` package (`agents/.agents/AGENTS.md` and `agents/.agents/skills/`). Harness packages (`claude`, `gemini`) symlink to `agents/` with relative intra-repo paths and hold only harness-specific settings and hooks (`claude/.claude/settings.json`, `gemini/.gemini/config/hooks.json`). Create `~/.agents/skills` and `~/.gemini/config` before stowing so Stow does not fold runtime state (such as `herdr`'s skill or Antigravity auth/MCP config) into the checkout:
+Shared global agent instructions and skills live once in the `agents` package (`agents/.agents/AGENTS.md` and `agents/.agents/skills/`). Antigravity CLI (`agy`) discovers `~/.agents/skills/` natively, while `claude` symlinks `CLAUDE.md` and its skills to `agents/` and `gemini` symlinks `~/.gemini/config/AGENTS.md` to `agents/` alongside its global hooks (`gemini/.gemini/config/hooks.json`). The `Makefile` passes `--no-folding` for `agents` and `gemini` so Stow never folds runtime state (`herdr`'s skill or Antigravity auth/MCP config) into the checkout:
 
 ```bash
-mkdir -p ~/.agents/skills ~/.gemini/config
 make stow PKG=agents
 make stow PKG=claude
 make stow PKG=gemini

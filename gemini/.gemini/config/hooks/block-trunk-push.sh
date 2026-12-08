@@ -2,6 +2,10 @@
 # Antigravity (agy) global PreToolUse hook: block `git push` directly from
 # main/trunk (or with an explicit refspec targeting main/trunk). Mirrors the
 # global trunk-push guard in claude/.claude/settings.json.
+#
+# Tripwire against accidental trunk pushes, not a security boundary (GitHub
+# branch rulesets enforce it server-side): does not parse `git -c k=v push` or
+# `cd <other-repo> && git push` (branch check inspects `git -C` or `cwd`).
 set -uo pipefail
 
 allow() { printf '{"decision":"allow"}\n'; exit 0; }
