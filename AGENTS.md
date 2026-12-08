@@ -1,4 +1,4 @@
-# dotfiles — Claude guidance
+# dotfiles — Agent guidance
 
 This is a personal dotfiles repo managed with GNU Stow.
 

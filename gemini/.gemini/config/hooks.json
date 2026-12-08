@@ -1,0 +1,30 @@
+{
+  "block-admin-kubeconfig": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/block-admin-kubeconfig.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "block-trunk-push": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/block-trunk-push.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

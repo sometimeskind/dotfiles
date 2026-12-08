@@ -43,3 +43,18 @@ dms/.config/dms/*
 
 # Skills synced down from claude.ai at runtime (per-account IDs) — not config
 claude/.claude/skills/synced/
+claude/.claude/skills/.trash/
+
+# Shared agent runtime data — allowlist only tracked config under agents/.agents/
+agents/.agents/*
+!agents/.agents/AGENTS.md
+!agents/.agents/skills/
+agents/.agents/skills/herdr
+
+# Antigravity runtime data (auth tokens, conversations, mcp_config, projects) — never commit
+gemini/.gemini/*
+!gemini/.gemini/config/
+gemini/.gemini/config/*
+!gemini/.gemini/config/AGENTS.md
+!gemini/.gemini/config/hooks.json
+!gemini/.gemini/config/hooks/
