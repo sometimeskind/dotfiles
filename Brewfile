@@ -1,5 +1,4 @@
 tap "hashicorp/tap"
-tap "siderolabs/tap", trusted: true
 # GitOps Continuous Delivery for Kubernetes
 brew "argocd"
 # Code searching, linting, rewriting
@@ -56,6 +55,9 @@ brew "ripgrep"
 brew "sesh"
 # Cross-shell prompt for astronauts
 brew "starship"
+# CLI for out-of-band management of Kubernetes nodes created by Talos
+# (homebrew-core: its bot bumps every release; siderolabs/tap skips patches)
+brew "talosctl"
 # Terminal multiplexer
 brew "tmux"
 # Synchronize calendars and contacts
@@ -76,8 +78,6 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 # Terraform
 brew "hashicorp/tap/terraform", trusted: true
-# CLI for out-of-band management of Kubernetes nodes created by Talos
-brew "siderolabs/tap/talosctl", trusted: true
 cask "font-caskaydia-cove-nerd-font"
 vscode "anthropic.claude-code"
 vscode "github.vscode-pull-request-github"
