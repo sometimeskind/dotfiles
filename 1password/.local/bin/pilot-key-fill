@@ -22,8 +22,8 @@ KEY=$RUN_DIR/pilot-sftp
 TRIED=$RUN_DIR/tried-this-unlock
 mode=${1-}
 
-# pilot itself needs no key to reach pilot.
-[ ! -x "$HOME/.local/bin/gh-app-token" ] || exit 0
+# pilot itself needs no key to reach pilot (same check as gh-token-fill).
+[ ! -e "$HOME/.config/systemd/user/gh-app-token.timer" ] || exit 0
 [ "$mode" = --force ] || [ ! -s "$KEY" ] || exit 0
 
 mkdir -p "$RUN_DIR"

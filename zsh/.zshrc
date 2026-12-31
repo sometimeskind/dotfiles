@@ -65,8 +65,9 @@ if command -v op &>/dev/null; then
     $_op_secrets_loaded && return
     # pilot's agents use the GitHub App sometimeskind-pilot (homelab#2139):
     # gh-app-token keeps its token in gh's hosts.yml, and an exported
-    # GH_TOKEN would override it with the operator's PAT.
-    if [[ -x $HOME/.local/bin/gh-app-token ]]; then
+    # GH_TOKEN would override it with the operator's PAT. Its timer marks
+    # pilot; the script alone may be a stray copy.
+    if [[ -e $HOME/.config/systemd/user/gh-app-token.timer ]]; then
       _op_secrets_loaded=true
       return
     fi

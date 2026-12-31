@@ -28,8 +28,10 @@ SA_TOKEN_FILE=$HOME/.config/op/service-account-token
 TRIED=$RUN_DIR/tried-this-unlock
 mode=${1-}
 
-# pilot: gh-app-token owns hosts.yml (homelab#2139).
-[ ! -x "$HOME/.local/bin/gh-app-token" ] || exit 0
+# pilot: gh-app-token owns hosts.yml (homelab#2139). Look for its timer, which
+# only pilot-bootstrap.sh installs: a copy of the script alone on another
+# machine must not switch this off.
+[ ! -e "$HOME/.config/systemd/user/gh-app-token.timer" ] || exit 0
 
 filled() {
   [ -s "$RUN_DIR/hosts.yml" ] && [ "$(readlink "$HOSTS" 2>/dev/null)" = "$RUN_DIR/hosts.yml" ]
